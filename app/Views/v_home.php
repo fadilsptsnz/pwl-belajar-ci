@@ -14,14 +14,14 @@
                 <tbody>
                   <tr>
                     <th scope="row">1</th>
-                    <td>Brandon Jacob</td>
+                    <td>Krudug </td>
                     <td>Designer</td>
                     <td>28</td>
                     <td>2016-05-25</td>
                   </tr>
                   <tr>
                     <th scope="row">2</th>
-                    <td>Bridie Kessler</td>
+                    <td>Simply Leonardo</td>
                     <td>Developer</td>
                     <td>35</td>
                     <td>2014-12-05</td>
@@ -35,7 +35,7 @@
                   </tr>
                   <tr>
                     <th scope="row">4</th>
-                    <td>Angus Grady</td>
+                    <td>Bulldug dug dug</td>
                     <td>HR</td>
                     <td>34</td>
                     <td>2012-06-11</td>
