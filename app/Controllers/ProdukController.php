@@ -4,16 +4,16 @@ namespace App\Controllers;
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
-
 use App\Models\ProductModel;
 
 class ProdukController extends BaseController
 {
+    // 1. DAFTARKAN HELPER FORM SECARA RESMI DI SINI
+    protected $helpers = ['form', 'url'];
     protected $productModel; 
-
-    function __construct()
+    
+    public function __construct()
     {
-        helper('form');
         $this->productModel = new ProductModel();
     }
 
@@ -25,28 +25,27 @@ class ProdukController extends BaseController
     }
 
     public function create()
-{
-    $dataFoto = $this->request->getFile('foto');
+    {
+        $dataFoto = $this->request->getFile('foto');
 
-    $dataForm = [
-        'nama' => $this->request->getPost('nama'),
-        'harga' => $this->request->getPost('harga'),
-        'jumlah' => $this->request->getPost('jumlah') 
-    ];
+        $dataForm = [
+            'nama' => $this->request->getPost('nama'),
+            'harga' => $this->request->getPost('harga'),
+            'jumlah' => $this->request->getPost('jumlah') 
+        ];
 
-    if ($dataFoto->isValid()) {
-        $fileName = $dataFoto->getRandomName(); 
-        $dataFoto->move('img/', $fileName);
-        
-        $dataForm['foto'] = $fileName;
-    }
+        if ($dataFoto && $dataFoto->isValid() && !$dataFoto->hasMoved()) {
+            $fileName = $dataFoto->getRandomName(); 
+            $dataFoto->move('img/', $fileName);
+            
+            $dataForm['foto'] = $fileName;
+        }
 
-    $this->productModel->insert($dataForm);
+        $this->productModel->insert($dataForm);
 
-    return redirect('produk')->with('success', 'Data Berhasil Ditambah');
-} 
-
- public function edit($id)
+        return redirect()->to(base_url('produk'))->with('success', 'Data Berhasil Ditambah');
+    } 
+public function edit($id)
 {
     $dataProduk = $this->productModel->find($id);
 
@@ -82,5 +81,5 @@ public function delete($id)
     $this->productModel->delete($id);
 
     return redirect('produk')->with('success', 'Data Berhasil Dihapus');
-    }
+}
 }

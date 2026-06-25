@@ -38,13 +38,13 @@ if (session()->getFlashData('failed')) {
     <tbody>
         <?php foreach ($products as $index => $produk) : ?>
             <tr>
-                <th scope="row"><?= $index + 1 ?></th>
-                <td><?= $produk['nama'] ?></td>
-                <td><?= $produk['harga'] ?></td>
-                <td><?= $produk['jumlah'] ?></td>
+                <th scope="row"><?php echo $index + 1 ?></th>
+                <td><?php echo $produk['nama'] ?></td>
+                <td><?php echo $produk['harga'] ?></td>
+                <td><?php echo $produk['jumlah'] ?></td>
                 <td>
                     <?php if ($produk['foto'] != '' and file_exists("img/" . $produk['foto'] . "")) : ?>
-                        <img src="<?= base_url() . "img/" . $produk['foto'] ?>" width="100">
+                        <img src="<?php echo base_url() . "img/" . $produk['foto'] ?>" width="100">
                     <?php endif; ?>
                 </td>
                 <td>
@@ -61,7 +61,7 @@ if (session()->getFlashData('failed')) {
 </table>
 <!-- End Table with stripped rows --> 
 
-<?= $this-> include('produk/modal_add') ?>
+<?= $this->include('produk/modal_add') ?>
 <?= $this->include('produk/modal_edit') ?>
 
 <?= $this->endSection() ?>

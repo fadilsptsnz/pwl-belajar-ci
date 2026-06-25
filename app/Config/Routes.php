@@ -5,6 +5,7 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * @var RouteCollection $routes
  */
+
 $routes->get('/', 'Home::index', ['filter' => 'auth']);
 
 $routes->get('login', 'AuthController::login');
@@ -18,8 +19,6 @@ $routes->group('produk', ['filter' => 'auth'], function ($routes) {
     $routes->get('delete/(:any)', 'ProdukController::delete/$1');
 });
 
-$routes->get('/keranjang', 'TransaksiController::index', ['filter' => 'auth']);
+$routes->get('keranjang', 'TransaksiController::index', ['filter' => 'auth']);
 
-$routes->get('/faq', 'Home::faq', ['filter' => 'auth']);
-$routes->get('/profile', 'UserController::profile', ['filter' => 'auth']);
-$routes->get('/contact', 'Home::contact', ['filter' => 'auth']);
+$routes->get('profile', 'User::profile', ['filter' => 'auth']);
