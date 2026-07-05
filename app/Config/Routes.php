@@ -35,5 +35,7 @@ $routes->get('ajax/destinations','TransaksiController::destinations', ['filter' 
 $routes->get('ajax/costs','TransaksiController::costs', ['filter' => 'auth']);
 
 $routes->get('/faq', 'Home::faq', ['filter' => 'auth']);
-$routes->get('/profile', 'UserController::profile', ['filter' => 'auth']);
+$routes->get('/profile', 'User::profile', ['filter' => 'auth']);
 $routes->get('/contact', 'Home::contact', ['filter' => 'auth']);
+
+$routes->post('checkout/kalkulasi', 'TransaksiController::kalkulasi_promo', ['filter' => 'auth']);

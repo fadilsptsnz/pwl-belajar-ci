@@ -22,6 +22,7 @@ class TransaksiController extends BaseController
         $this->transactionModel = new TransactionModel();
         $this->transactionDetailModel = new TransactionDetailModel(); 
     }
+
     public function index()
     {  
         $data = [
@@ -162,6 +163,7 @@ class TransaksiController extends BaseController
 
     public function buy()
     { 
+        helper('promo'); 
         $cartItems = $this->cart->contents();
 
         if (empty($cartItems)) {
@@ -176,17 +178,27 @@ class TransaksiController extends BaseController
             $subtotal += $item['qty'] * $item['price'];
         }
 
-        $ongkir = (int) $this->request->getPost('ongkir');
+        $ongkir  = (int) $this->request->getPost('ongkir');
+        $voucher = $this->request->getPost('voucher_code');
+        
+        $jasa   = hitung_biaya_jasa($subtotal);
+        $diskon = hitung_diskon_voucher($subtotal, $voucher);
+        $mouse  = hitung_free_mouse($subtotal);
+
+        $total_harga = ($subtotal - $diskon) + $jasa - $mouse + $ongkir;
 
         $transaction = [
-            'username'    => $this->request->getPost('username'),
-            'alamat'      => $this->request->getPost('alamat'),
-            'ongkir'      => $ongkir,
-            'total_harga' => $subtotal + $ongkir,
-            'status'      => 0, 
+            'username'       => $this->request->getPost('username') ?? session()->get('username'),
+            'alamat'         => $this->request->getPost('alamat'),
+            'ongkir'         => $ongkir,
+            'total_harga'    => $total_harga,
+            'status'         => 0, 
+            'biaya_jasa'     => $jasa,
+            'voucher_code'   => strtoupper(trim(str_replace(' ', '', $voucher))),
+            'diskon_voucher' => $diskon,
+            'free_mouse'     => $mouse
         ];
 
-        // insert transaction
         if (!$this->transactionModel->insert($transaction)) {
             $db->transRollback();
             return redirect()->back()->with('error', 'Gagal membuat transaksi');
@@ -194,7 +206,6 @@ class TransaksiController extends BaseController
 
         $transactionId = $this->transactionModel->getInsertID();
 
-        // insert transaction detail
         foreach ($cartItems as $item) {
             $this->transactionDetailModel->insert([
                 'transaction_id' => $transactionId,
@@ -211,26 +222,56 @@ class TransaksiController extends BaseController
             return redirect()->back()->with('error', 'Gagal membuat transaksi');
         }
 
-            //hapus session keranjang belanja 
         $this->cart->destroy();
-        return redirect()->to(base_url());
+        return redirect()->to(base_url('history'));
     }
+
     public function history()
     {
-    $username = session()->get('username'); 
+        $username = session()->get('username'); 
  
-    $transactions = $this->transactionModel->where('username', $username)->findAll();
-    $transactionIds = array_column($transactions, 'id');
+        $transactions = $this->transactionModel->where('username', $username)->findAll();
+        $transactionIds = array_column($transactions, 'id');
 
-    $products = $this->transactionDetailModel->getProductsByTransactionIds($transactionIds);
+        $products = $this->transactionDetailModel->getProductsByTransactionIds($transactionIds);
 
-    $data = [
-        'username'      => $username,
-        'transactions'  => $transactions,
-        'products'      => $products
-    ]; 
+        $data = [
+            'username'      => $username,
+            'transactions'  => $transactions,
+            'products'      => $products
+        ]; 
 
-    return view('v_history', $data);
+        return view('v_history', $data);
     }
     
+    public function kalkulasi_promo()
+    {
+        helper('promo');
+
+        $subtotal = $this->request->getPost('subtotal');
+        $voucher  = $this->request->getPost('voucher');
+        $ongkir   = $this->request->getPost('ongkir');
+
+        $jasa   = hitung_biaya_jasa($subtotal);
+        $diskon = hitung_diskon_voucher($subtotal, $voucher);
+        $mouse  = hitung_free_mouse($subtotal);
+
+        $persen = 0;
+        $voucher_upper = strtoupper(trim(str_replace(' ', '', $voucher)));
+        if ($voucher_upper === 'PROMO2025') $persen = 10;
+        if ($voucher_upper === 'PROMO2026') $persen = 15;
+        if ($voucher_upper === 'AKHIRTAHUN') $persen = 25;
+
+        $subtotal_akhir = ($subtotal - $diskon) + $jasa - $mouse;
+        $grand_total    = $subtotal_akhir + $ongkir;
+
+        return $this->response->setJSON([
+            'biaya_jasa'     => $jasa,
+            'diskon_voucher' => $diskon,
+            'persen_diskon'  => $persen,
+            'free_mouse'     => $mouse,
+            'subtotal_akhir' => $subtotal_akhir,
+            'grand_total'    => $grand_total
+        ]);
+    }
 }

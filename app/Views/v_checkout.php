@@ -1,185 +1,223 @@
-<?= $this->extend('layout') ?>
-<?= $this->section('content') ?>
+<?= $this->extend('layout'); ?>
+<?= $this->section('content'); ?>
 
-<div class="row">
-    <div class="col-lg-6">
-        <?= form_open('buy', 'class="row g-3"') ?>
+<!-- Pastikan CSS & JS Select2 dimuat -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
-        <?= form_hidden('username', session()->get('username')) ?>
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold text-primary mb-3">Detail Pesanan</h5>
+                    <form action="<?= base_url('buy') ?>" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Nama</label>
+                            <input type="text" class="form-control" name="username" value="<?= session()->get('username') ?>" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Alamat (Kota Tujuan)</label>
+                            <select class="form-control" id="selectAlamat" required></select>
+                            <input type="hidden" name="alamat" id="namaAlamat">
+                        </div>
 
-        <?= form_input([
-            'type' => 'hidden',
-            'name' => 'total_harga',
-            'id' => 'total_harga'
-        ]) ?>
+                        <div class="mb-3">
+                            <label class="form-label">Layanan Kurir (JNE dari Semarang)</label>
+                            <select class="form-select" id="selectLayanan" disabled required>
+                                <option value="">Pilih Kota Terlebih Dahulu...</option>
+                            </select>
+                        </div>
 
-        <div class="col-12">
-            <?= form_label('Nama', 'nama', ['class' => 'form-label']) ?>
-            <?= form_input([
-                'name'     => 'nama',
-                'id'       => 'nama',
-                'class'    => 'form-control',
-                'value'    => session()->get('username'),
-                'readonly' => true
-            ]) ?>
-        </div>
-        <div class="col-12">
-            <?= form_label('Alamat', 'alamat', ['class' => 'form-label']) ?>
-            <?= form_input([
-                'name'  => 'alamat',
-                'id'    => 'alamat',
-                'class' => 'form-control'
-            ]) ?>
-        </div>
-        <div class="col-12">
-            <?= form_label('Kelurahan', 'kelurahan', ['class' => 'form-label']) ?>
-            <?= form_dropdown('kelurahan', [], '', ['id' => 'kelurahan', 'class' => 'form-control']) ?>
-        </div>
-        <div class="col-12">
-            <?= form_label('Layanan', 'layanan', ['class' => 'form-label']) ?>
-            <?= form_dropdown('layanan', [], '', ['id' => 'layanan', 'class' => 'form-control']) ?>
-        </div>
-        <div class="col-12">
-            <?= form_label('Ongkir', 'ongkir', ['class' => 'form-label']) ?>
-            <?= form_input([
-                'name'     => 'ongkir',
-                'id'       => 'ongkir',
-                'class'    => 'form-control',
-                'readonly' => true
-            ]) ?>
-        </div>
-        <div class="col-12">
-            <?= form_submit(
-                'submit',
-                'Buat Pesanan',
-                ['class' => 'btn btn-primary']
-            ) ?>
+                        <div class="mb-3">
+                            <label class="form-label">Ongkir</label>
+                            <input type="number" class="form-control bg-light" id="inputOngkir" name="ongkir" value="0" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kode Voucher</label>
+                            <input type="text" class="form-control" id="inputVoucher" name="voucher_code" placeholder="Cth: PROMO2026">
+                        </div>
+                        
+                        <input type="hidden" id="valSubtotal" name="subtotal" value="<?= $total ?>">
+                        
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary" id="btnSubmit">Buat Pesanan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
 
-        <?= form_close() ?>
-    </div>
-    <div class="col-lg-6">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th scope="col">Nama</th>
-                    <th scope="col">Harga</th>
-                    <th scope="col">Jumlah</th>
-                    <th scope="col">Sub Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php
-                if (!empty($items)) :
-                    foreach ($items as $index => $item) :
-                ?>
-                        <tr>
-                            <td><?= $item['name'] ?></td>
-                            <td><?= number_to_currency($item['price'], 'IDR') ?></td>
-                            <td><?= $item['qty'] ?></td>
-                            <td><?= number_to_currency($item['price'] * $item['qty'], 'IDR') ?></td>
-                        </tr>
-                <?php
-                    endforeach;
-                endif;
-                ?>
-                <tr>
-                    <td colspan="2"></td>
-                    <td>Subtotal</td>
-                    <td><?= number_to_currency($total, 'IDR') ?></td>
-                </tr>
-                <tr>
-                    <td colspan="2"></td>
-                    <td>Total</td>
-                    <td><span id="total"><?= number_to_currency($total, 'IDR') ?></span></td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold text-primary mb-3">Ringkasan Pesanan</h5>
+
+                   <div class="mb-4">
+    <h6 class="text-secondary fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05rem;">
+        Item yang dibeli
+    </h6>
+    <hr class="my-2">
+    
+    <div class="list-unstyled">
+        <?php foreach ($items as $item): ?>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <!-- Nama Produk dan Qty -->
+                <div class="text-truncate" style="max-width: 70%;">
+                    <span class="text-dark fw-medium"><?= $item['name'] ?></span>
+                    <small class="text-muted ms-1 fw-bold">x<?= $item['qty'] ?></small>
+                </div>
+                
+                <!-- Harga -->
+                <div class="text-end text-dark">
+                    IDR <?= number_format($item['subtotal'], 0, ',', '.') ?>
+                </div>
+            </div>
+        <?php endforeach; ?>
     </div>
 </div>
-<?= $this->endSection() ?>
 
-<?= $this->section('script') ?>
+    <!-- Pemisah sebelum Subtotal -->
+    <hr class="my-3">
+
+    <div class="row mb-2">
+        <div class="col-6 text-end text-muted">Subtotal Produk</div>
+        <div class="col-6 text-end fw-bold">IDR <span id="txtSubtotalAwal"><?= number_format($total, 0, ',', '.') ?></span></div>
+    </div>
+                    
+                    <div class="row mb-2">
+                        <div class="col-6 text-end">Subtotal Produk</div>
+                        <div class="col-6 text-end fw-bold">IDR <span id="txtSubtotalAwal"><?= number_format($total, 0, ',', ',') ?></span></div>
+                    </div>
+                    <div class="row mb-2 text-danger">
+                        <div class="col-6 text-end">Diskon Voucher <span id="txtPersen"></span></div>
+                        <div class="col-6 text-end" id="txtDiskon">-IDR 0</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6 text-end">Biaya Jasa</div>
+                        <div class="col-6 text-end" id="txtJasa">IDR 0</div>
+                    </div>
+                    <div class="row mb-3 text-info">
+                        <div class="col-6 text-end">Free Mouse</div>
+                        <div class="col-6 text-end" id="txtMouse">-IDR 0</div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row mb-3 fw-bold text-primary">
+                        <div class="col-6 text-end">Subtotal</div>
+                        <div class="col-6 text-end fs-5" id="txtSubtotalAkhir">IDR 0</div>
+                    </div>
+                    <div class="row fw-bold bg-light p-2 rounded">
+                        <div class="col-6 text-end">Grand Total</div>
+                        <div class="col-6 text-end fs-5 text-dark" id="txtGrandTotal">IDR 0</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pastikan jQuery dimuat agar AJAX dan Select2 berfungsi -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 <script>
-    $(document).ready(function() {
-        let ongkir = 0;
-        let subtotal = <?= $total ?>;
-        hitungTotal();
+$(document).ready(function() {
+    const formatIDR = (angka) => new Intl.NumberFormat('en-US').format(angka);
+    
+    function kalkulasiPromo() {
+        let formData = new FormData();
+        formData.append('subtotal', $('#valSubtotal').val());
+        formData.append('voucher', $('#inputVoucher').val());
+        formData.append('ongkir', $('#inputOngkir').val());
 
-        function hitungTotal() {
-            let total = subtotal + ongkir;
+        // URL sudah diperbaiki menjadi 'kalkulasi_promo' (sesuai nama fungsi di controller)
+        fetch('<?= base_url('checkout/kalkulasi') ?>', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            $('#txtPersen').text(data.persen_diskon > 0 ? `(${data.persen_diskon}%)` : '');
+            $('#txtDiskon').text(`-IDR ${formatIDR(data.diskon_voucher)}`);
+            $('#txtJasa').text(`IDR ${formatIDR(data.biaya_jasa)}`);
+            $('#txtMouse').text(`-IDR ${formatIDR(data.free_mouse)}`);
+            $('#txtSubtotalAkhir').text(`IDR ${formatIDR(data.subtotal_akhir)}`);
+            $('#txtGrandTotal').text(`IDR ${formatIDR(data.grand_total)}`);
+        });
+    }
 
-            $("#ongkir").val(ongkir);
-            $("#total").text(`IDR ${total.toLocaleString('id-ID')}`);
-            $("#total_harga").val(total);
+    kalkulasiPromo();
+
+    let timeout = null;
+    $('#inputVoucher').on('keyup', function() {
+        clearTimeout(timeout);
+        timeout = setTimeout(kalkulasiPromo, 500);
+    });
+
+    $('#selectAlamat').select2({
+        placeholder: 'Ketik nama kota/kabupaten tujuan...',
+        minimumInputLength: 3,
+        ajax: {
+            // URL sudah diperbaiki menjadi 'destinations'
+            url: '<?= base_url('ajax/destinations') ?>',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                return { q: params.term };
+            },
+            processResults: function (data) {
+                return { results: data.results };
+            },
+            cache: true
         }
+    });
 
-        // 1. Inisialisasi Select2
-        $('#kelurahan').select2({
-            placeholder: 'Cari daerah tujuan',
-            minimumInputLength: 3,
-            ajax: {
-                url: '<?= site_url('ajax/destinations') ?>',
-                dataType: 'json',
-                delay: 300,
-                data: function(params) {
-                    return {
-                        q: params.term
-                    };
-                },
-                processResults: function(data) {
-                    return {
-                        results: data.results
-                    };
-                },
-                cache: true
+    $('#selectAlamat').on('change', function() {
+        let cityId = $(this).val();
+        let cityName = $(this).select2('data')[0].text;
+        
+        $('#namaAlamat').val(cityName);
+        $('#selectLayanan').prop('disabled', true).html('<option>Menghitung ongkir...</option>');
+        $('#inputOngkir').val(0);
+        kalkulasiPromo();
+
+        $.ajax({
+            // URL sudah diperbaiki menjadi 'costs'
+            url: '<?= base_url('ajax/costs') ?>',
+            type: 'GET',
+            data: { destination: cityId },
+            success: function(data) {
+                $('#selectLayanan').empty().append('<option value="">-- Pilih Layanan JNE --</option>');
+                
+                $.each(data, function(index, res) {
+                    let text = `JNE ${res.service} (${res.description}) - Estimasi ${res.etd} Hari`;
+                    $('#selectLayanan').append($('<option>', {
+                        value: res.cost,
+                        text: text
+                    }));
+                });
+                
+                $('#selectLayanan').prop('disabled', false);
             }
         });
-
-        // 2. Ketika Kelurahan dipilih -> Hit API Ongkir
-        $("#kelurahan").on('change', function() {
-            let id_kelurahan = $(this).val();
-
-            // Reset dropdown layanan dan total
-            $("#layanan").empty();
-            $("#layanan").append('<option value="" selected disabled>Pilih Layanan Pengiriman</option>');
-            ongkir = 0;
-            hitungTotal();
-
-            // Pindahkan AJAX Cost ke dalam sini
-            $.ajax({
-                url: "<?= site_url('ajax/costs') ?>",
-                dataType: "json",
-                data: {
-                    destination: id_kelurahan
-                },
-                success: function(data) {
-                    data.forEach(function(item) {
-                        $("#layanan").append(
-                            $('<option>', {
-                                value: item.cost, // Memasukkan harga ke dalam value option
-                                text: `${item.description} (${item.service}) : IDR ${parseInt(item.cost).toLocaleString('id-ID')} (Est: ${item.etd})`
-                            })
-                        );
-                    });
-                },
-                error: function() {
-                    $("#layanan").append('<option value="">Gagal mengambil layanan</option>');
-                }
-            });
-        });
-
-        // 3. Ketika Layanan dipilih -> Update Ongkir dan Total Harga
-        $("#layanan").on('change', function() {
-            // Ambil value dari dropdown layanan (berisi nominal cost)
-            let selectedCost = $(this).val();
-            
-            // Ubah string menjadi angka (integer), jika kosong jadikan 0
-            ongkir = parseInt(selectedCost) || 0; 
-            
-            // Jalankan fungsi hitung ulang
-            hitungTotal();
-        });
     });
+
+    $('#selectLayanan').on('change', function() {
+        let tarif = $(this).val();
+        if(tarif) {
+            $('#inputOngkir').val(tarif);
+        } else {
+            $('#inputOngkir').val(0);
+        }
+        
+        kalkulasiPromo();
+    });
+});
 </script>
-<?= $this->endSection() ?>
+
+<?= $this->endSection(); ?>

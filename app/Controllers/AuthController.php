@@ -40,7 +40,7 @@ class AuthController extends BaseController
                         'isLoggedIn'  => TRUE
                     ]);
 
-                    return redirect()->to(base_url('/profile'));
+                    return redirect()->to(base_url('/'));
                 } else {
                     session()->setFlashdata('failed', 'Username & Password Salah');
                     return redirect()->back();
